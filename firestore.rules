@@ -1,0 +1,241 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isValidSport(sport) {
+      return sport in ['CYCLING', 'RUNNING', 'WALKING'];
+    }
+
+    function isValidGoalType(goalType) {
+      return goalType in [
+        'RUN_5K',
+        'RUN_10K',
+        'IMPROVE_RUN_PACE',
+        'CYCLE_DISTANCE',
+        'IMPROVE_CYCLE_SPEED',
+        'WEEKLY_WALK_DISTANCE',
+        'GENERAL_ENDURANCE'
+      ];
+    }
+
+    function isValidUnitSystem(unitSystem) {
+      return unitSystem in ['METRIC', 'IMPERIAL'];
+    }
+
+    function isValidUserProfile(data, userId) {
+      return data.userId is string && data.userId == userId &&
+             data.name is string && data.name.size() >= 1 && data.name.size() <= 80 &&
+             data.username is string && data.username.size() >= 2 && data.username.size() <= 40 &&
+             (!('photoUri' in data) || (data.photoUri is string && data.photoUri.size() <= 500)) &&
+             data.age is int && data.age >= 10 && data.age <= 120 &&
+             data.weightKg is number && data.weightKg >= 25.0 && data.weightKg <= 300.0 &&
+             isValidSport(data.preferredActivity) &&
+             isValidGoalType(data.fitnessGoalType) &&
+             data.fitnessGoalLabel is string && data.fitnessGoalLabel.size() >= 1 && data.fitnessGoalLabel.size() <= 120 &&
+             data.weeklyTargetKm is number && data.weeklyTargetKm >= 1.0 && data.weeklyTargetKm <= 1000.0 &&
+             data.monthlyTargetKm is number && data.monthlyTargetKm >= 4.0 && data.monthlyTargetKm <= 4000.0 &&
+             isValidUnitSystem(data.unitSystem) &&
+             data.autoPauseEnabled is bool &&
+             data.autoPauseSensitivity is number && data.autoPauseSensitivity >= 0.20 && data.autoPauseSensitivity <= 0.75 &&
+             data.manualAutoPauseRunningMps is number && data.manualAutoPauseRunningMps >= 0.0 && data.manualAutoPauseRunningMps <= 10.0 &&
+             data.manualAutoPauseCyclingMps is number && data.manualAutoPauseCyclingMps >= 0.0 && data.manualAutoPauseCyclingMps <= 15.0 &&
+             data.manualAutoPauseWalkingMps is number && data.manualAutoPauseWalkingMps >= 0.0 && data.manualAutoPauseWalkingMps <= 5.0 &&
+             data.createdAt is timestamp && data.createdAt <= request.time &&
+             data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidActivity(data, userId) {
+      return data.userId is string && data.userId == userId &&
+             isValidSport(data.sportType) &&
+             data.title is string && data.title.size() >= 1 && data.title.size() <= 120 &&
+             data.startTimeMs is int && data.startTimeMs > 0 &&
+             data.endTimeMs is int && data.endTimeMs >= data.startTimeMs &&
+             data.distanceMeters is number && data.distanceMeters >= 0.0 && data.distanceMeters <= 1000000.0 &&
+             data.elapsedDurationMs is int && data.elapsedDurationMs >= 0 &&
+             data.movingDurationMs is int && data.movingDurationMs >= 0 && data.movingDurationMs <= data.elapsedDurationMs &&
+             data.avgSpeedMps is number && data.avgSpeedMps >= 0.0 && data.avgSpeedMps <= 60.0 &&
+             data.maxSpeedMps is number && data.maxSpeedMps >= 0.0 && data.maxSpeedMps <= 80.0 &&
+             (!('elevationGainMeters' in data) || (data.elevationGainMeters is number && data.elevationGainMeters >= 0.0 && data.elevationGainMeters <= 30000.0)) &&
+             data.estimatedCalories is int && data.estimatedCalories >= 0 && data.estimatedCalories <= 50000 &&
+             data.encodedPolyline is string && data.encodedPolyline.size() <= 100000 &&
+             data.splitsJson is string && data.splitsJson.size() <= 60000 &&
+             (!('aiAnalysisSummary' in data) || (data.aiAnalysisSummary is string && data.aiAnalysisSummary.size() <= 8000)) &&
+             (!('aiAnalysisJson' in data) || (data.aiAnalysisJson is string && data.aiAnalysisJson.size() <= 20000)) &&
+             data.createdAt is timestamp && data.createdAt <= request.time &&
+             data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidRoute(data, userId) {
+      return data.userId is string && data.userId == userId &&
+             data.name is string && data.name.size() >= 1 && data.name.size() <= 100 &&
+             isValidSport(data.sportType) &&
+             data.distanceMeters is number && data.distanceMeters >= 0.0 && data.distanceMeters <= 1000000.0 &&
+             data.waypointsJson is string && data.waypointsJson.size() <= 100000 &&
+             (!('elevationProfileJson' in data) || (data.elevationProfileJson is string && data.elevationProfileJson.size() <= 30000)) &&
+             data.favorite is bool &&
+             (!('sourceActivityId' in data) || (data.sourceActivityId is string && isValidId(data.sourceActivityId))) &&
+             data.createdAt is timestamp && data.createdAt <= request.time &&
+             data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidTrainingPlan(data, userId) {
+      return data.userId is string && data.userId == userId &&
+             isValidSport(data.sportType) &&
+             isValidGoalType(data.goalType) &&
+             data.weeklyTargetKm is number && data.weeklyTargetKm >= 1.0 && data.weeklyTargetKm <= 1000.0 &&
+             data.availableDaysCsv is string && data.availableDaysCsv.size() >= 1 && data.availableDaysCsv.size() <= 80 &&
+             data.preferredDurationMin is int && data.preferredDurationMin >= 10 && data.preferredDurationMin <= 360 &&
+             data.fitnessLevel is string && data.fitnessLevel.size() >= 1 && data.fitnessLevel.size() <= 40 &&
+             data.planTitle is string && data.planTitle.size() >= 1 && data.planTitle.size() <= 120 &&
+             data.planJson is string && data.planJson.size() >= 2 && data.planJson.size() <= 32000 &&
+             data.active is bool &&
+             data.createdAt is timestamp && data.createdAt <= request.time &&
+             data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    match /users/{userId} {
+      allow get: if isOwner(userId) && isValidId(userId);
+      allow list: if false;
+
+      allow create: if isOwner(userId) && isValidId(userId) &&
+        incoming().keys().hasAll([
+          'userId', 'name', 'username', 'age', 'weightKg', 'preferredActivity',
+          'fitnessGoalType', 'fitnessGoalLabel', 'weeklyTargetKm', 'monthlyTargetKm',
+          'unitSystem', 'autoPauseEnabled', 'autoPauseSensitivity',
+          'manualAutoPauseRunningMps', 'manualAutoPauseCyclingMps', 'manualAutoPauseWalkingMps',
+          'createdAt', 'updatedAt'
+        ]) &&
+        incoming().keys().hasOnly([
+          'userId', 'name', 'username', 'photoUri', 'age', 'weightKg', 'preferredActivity',
+          'fitnessGoalType', 'fitnessGoalLabel', 'weeklyTargetKm', 'monthlyTargetKm',
+          'unitSystem', 'autoPauseEnabled', 'autoPauseSensitivity',
+          'manualAutoPauseRunningMps', 'manualAutoPauseCyclingMps', 'manualAutoPauseWalkingMps',
+          'createdAt', 'updatedAt'
+        ]) &&
+        isValidUserProfile(incoming(), userId);
+
+      allow update: if isOwner(userId) && isValidId(userId) &&
+        isValidUserProfile(incoming(), userId) &&
+        incoming().userId == existing().userId &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().diff(existing()).affectedKeys().hasOnly([
+          'name', 'username', 'photoUri', 'age', 'weightKg', 'preferredActivity',
+          'fitnessGoalType', 'fitnessGoalLabel', 'weeklyTargetKm', 'monthlyTargetKm',
+          'unitSystem', 'autoPauseEnabled', 'autoPauseSensitivity',
+          'manualAutoPauseRunningMps', 'manualAutoPauseCyclingMps', 'manualAutoPauseWalkingMps',
+          'updatedAt'
+        ]);
+
+      allow delete: if isOwner(userId) && isValidId(userId);
+
+      match /activities/{activityId} {
+        allow get: if isOwner(userId) && isValidId(activityId);
+        allow list: if isOwner(userId);
+
+        allow create: if isOwner(userId) && isValidId(activityId) &&
+          incoming().keys().hasAll([
+            'userId', 'sportType', 'title', 'startTimeMs', 'endTimeMs',
+            'distanceMeters', 'elapsedDurationMs', 'movingDurationMs',
+            'avgSpeedMps', 'maxSpeedMps', 'estimatedCalories',
+            'encodedPolyline', 'splitsJson', 'createdAt', 'updatedAt'
+          ]) &&
+          incoming().keys().hasOnly([
+            'userId', 'sportType', 'title', 'startTimeMs', 'endTimeMs',
+            'distanceMeters', 'elapsedDurationMs', 'movingDurationMs',
+            'avgSpeedMps', 'maxSpeedMps', 'elevationGainMeters', 'estimatedCalories',
+            'encodedPolyline', 'splitsJson', 'aiAnalysisSummary', 'aiAnalysisJson',
+            'createdAt', 'updatedAt'
+          ]) &&
+          isValidActivity(incoming(), userId);
+
+        allow update: if isOwner(userId) && isValidId(activityId) &&
+          isValidActivity(incoming(), userId) &&
+          incoming().userId == existing().userId &&
+          incoming().createdAt == existing().createdAt &&
+          incoming().diff(existing()).affectedKeys().hasOnly([
+            'title', 'aiAnalysisSummary', 'aiAnalysisJson', 'updatedAt'
+          ]);
+
+        allow delete: if isOwner(userId) && isValidId(activityId);
+      }
+
+      match /routes/{routeId} {
+        allow get: if isOwner(userId) && isValidId(routeId);
+        allow list: if isOwner(userId);
+
+        allow create: if isOwner(userId) && isValidId(routeId) &&
+          incoming().keys().hasAll([
+            'userId', 'name', 'sportType', 'distanceMeters',
+            'waypointsJson', 'favorite', 'createdAt', 'updatedAt'
+          ]) &&
+          incoming().keys().hasOnly([
+            'userId', 'name', 'sportType', 'distanceMeters',
+            'waypointsJson', 'elevationProfileJson', 'favorite', 'sourceActivityId',
+            'createdAt', 'updatedAt'
+          ]) &&
+          isValidRoute(incoming(), userId);
+
+        allow update: if isOwner(userId) && isValidId(routeId) &&
+          isValidRoute(incoming(), userId) &&
+          incoming().userId == existing().userId &&
+          incoming().createdAt == existing().createdAt &&
+          incoming().diff(existing()).affectedKeys().hasOnly([
+            'name', 'favorite', 'updatedAt'
+          ]);
+
+        allow delete: if isOwner(userId) && isValidId(routeId);
+      }
+
+      match /trainingPlans/{planId} {
+        allow get: if isOwner(userId) && isValidId(planId);
+        allow list: if isOwner(userId);
+
+        allow create: if isOwner(userId) && isValidId(planId) &&
+          incoming().keys().hasAll([
+            'userId', 'sportType', 'goalType', 'weeklyTargetKm',
+            'availableDaysCsv', 'preferredDurationMin', 'fitnessLevel',
+            'planTitle', 'planJson', 'active', 'createdAt', 'updatedAt'
+          ]) &&
+          incoming().keys().hasOnly([
+            'userId', 'sportType', 'goalType', 'weeklyTargetKm',
+            'availableDaysCsv', 'preferredDurationMin', 'fitnessLevel',
+            'planTitle', 'planJson', 'active', 'createdAt', 'updatedAt'
+          ]) &&
+          isValidTrainingPlan(incoming(), userId);
+
+        allow update: if isOwner(userId) && isValidId(planId) &&
+          isValidTrainingPlan(incoming(), userId) &&
+          incoming().userId == existing().userId &&
+          incoming().createdAt == existing().createdAt &&
+          incoming().diff(existing()).affectedKeys().hasOnly([
+            'active', 'planTitle', 'planJson', 'updatedAt'
+          ]);
+
+        allow delete: if isOwner(userId) && isValidId(planId);
+      }
+    }
+  }
+}

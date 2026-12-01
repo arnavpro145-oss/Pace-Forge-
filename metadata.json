@@ -1,0 +1,6 @@
+{
+  "name": "PaceForge",
+  "description": "Adaptive GPS fitness tracker for cycling, running, and walking with offline sync, Google Maps routing, and Gemini AI coaching.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

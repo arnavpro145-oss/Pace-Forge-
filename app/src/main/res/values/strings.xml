@@ -1,0 +1,26 @@
+<resources>
+    <string name="app_name">PaceForge</string>
+    <string name="nav_home">Home</string>
+    <string name="nav_record">Record</string>
+    <string name="nav_maps">Maps</string>
+    <string name="nav_progress">Progress</string>
+    <string name="nav_profile">Profile</string>
+    <string name="sign_in_with_google">Continue with Google</string>
+    <string name="auth_tagline">Precision GPS telemetry for Cycling, Running &amp; Walking</string>
+    <string name="auth_free_tier_note">Free local GPS tracking &amp; offline storage. Optional cloud sync &amp; Gemini AI run on Firebase free tier.</string>
+    <string name="sport_cycling">Cycling</string>
+    <string name="sport_running">Running</string>
+    <string name="sport_walking">Walking</string>
+    <string name="record_start">Start</string>
+    <string name="record_pause">Pause</string>
+    <string name="record_resume">Resume</string>
+    <string name="record_finish">Finish</string>
+    <string name="save_activity">Save Workout</string>
+    <string name="discard_activity">Discard</string>
+    <string name="calories_estimated_label">Est. Calories</string>
+    <string name="ai_coach_title">AI Coach</string>
+    <string name="maps_key_missing_banner">OpenStreetMap active (no API key needed). Add MAPS_API_KEY in Secrets anytime for Google Maps.</string>
+    <string name="osm_attribution">© OpenStreetMap</string>
+    <string name="tracking_channel_name">Workout GPS Tracking</string>
+    <string name="tracking_notification_title">PaceForge Active</string>
+</resources>

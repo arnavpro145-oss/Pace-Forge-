@@ -1,0 +1,170 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Athlete profile, training targets, unit preference, and adaptive auto-pause sensitivity settings.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "name": { "type": "string" },
+        "username": { "type": "string" },
+        "photoUri": { "type": "string" },
+        "age": { "type": "integer" },
+        "weightKg": { "type": "number" },
+        "preferredActivity": { "type": "string", "enum": ["CYCLING", "RUNNING", "WALKING"] },
+        "fitnessGoalType": { "type": "string", "enum": ["RUN_5K", "RUN_10K", "IMPROVE_RUN_PACE", "CYCLE_DISTANCE", "IMPROVE_CYCLE_SPEED", "WEEKLY_WALK_DISTANCE", "GENERAL_ENDURANCE"] },
+        "fitnessGoalLabel": { "type": "string" },
+        "weeklyTargetKm": { "type": "number" },
+        "monthlyTargetKm": { "type": "number" },
+        "unitSystem": { "type": "string", "enum": ["METRIC", "IMPERIAL"] },
+        "autoPauseEnabled": { "type": "boolean" },
+        "autoPauseSensitivity": { "type": "number" },
+        "manualAutoPauseRunningMps": { "type": "number" },
+        "manualAutoPauseCyclingMps": { "type": "number" },
+        "manualAutoPauseWalkingMps": { "type": "number" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "userId",
+        "name",
+        "username",
+        "age",
+        "weightKg",
+        "preferredActivity",
+        "fitnessGoalType",
+        "fitnessGoalLabel",
+        "weeklyTargetKm",
+        "monthlyTargetKm",
+        "unitSystem",
+        "autoPauseEnabled",
+        "autoPauseSensitivity",
+        "manualAutoPauseRunningMps",
+        "manualAutoPauseCyclingMps",
+        "manualAutoPauseWalkingMps",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "Activity": {
+      "title": "Activity",
+      "description": "Completed GPS fitness activity for cycling, running, or walking.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "sportType": { "type": "string", "enum": ["CYCLING", "RUNNING", "WALKING"] },
+        "title": { "type": "string" },
+        "startTimeMs": { "type": "integer" },
+        "endTimeMs": { "type": "integer" },
+        "distanceMeters": { "type": "number" },
+        "elapsedDurationMs": { "type": "integer" },
+        "movingDurationMs": { "type": "integer" },
+        "avgSpeedMps": { "type": "number" },
+        "maxSpeedMps": { "type": "number" },
+        "elevationGainMeters": { "type": "number" },
+        "estimatedCalories": { "type": "integer" },
+        "encodedPolyline": { "type": "string" },
+        "splitsJson": { "type": "string" },
+        "aiAnalysisSummary": { "type": "string" },
+        "aiAnalysisJson": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "userId",
+        "sportType",
+        "title",
+        "startTimeMs",
+        "endTimeMs",
+        "distanceMeters",
+        "elapsedDurationMs",
+        "movingDurationMs",
+        "avgSpeedMps",
+        "maxSpeedMps",
+        "estimatedCalories",
+        "encodedPolyline",
+        "splitsJson",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "SavedRoute": {
+      "title": "SavedRoute",
+      "description": "User-saved or tap-created GPS route with optional elevation profile.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "name": { "type": "string" },
+        "sportType": { "type": "string", "enum": ["CYCLING", "RUNNING", "WALKING"] },
+        "distanceMeters": { "type": "number" },
+        "waypointsJson": { "type": "string" },
+        "elevationProfileJson": { "type": "string" },
+        "favorite": { "type": "boolean" },
+        "sourceActivityId": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "userId",
+        "name",
+        "sportType",
+        "distanceMeters",
+        "waypointsJson",
+        "favorite",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "TrainingPlan": {
+      "title": "TrainingPlan",
+      "description": "Personalized weekly training plan for cycling, running, or walking.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "sportType": { "type": "string", "enum": ["CYCLING", "RUNNING", "WALKING"] },
+        "goalType": { "type": "string" },
+        "weeklyTargetKm": { "type": "number" },
+        "availableDaysCsv": { "type": "string" },
+        "preferredDurationMin": { "type": "integer" },
+        "fitnessLevel": { "type": "string" },
+        "planTitle": { "type": "string" },
+        "planJson": { "type": "string" },
+        "active": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "userId",
+        "sportType",
+        "goalType",
+        "weeklyTargetKm",
+        "availableDaysCsv",
+        "preferredDurationMin",
+        "fitnessLevel",
+        "planTitle",
+        "planJson",
+        "active",
+        "createdAt",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Private user profile, training goals, and auto-pause sensitivity preferences."
+    },
+    "/users/{userId}/activities/{activityId}": {
+      "schema": { "$ref": "#/entities/Activity" },
+      "description": "Private user-recorded GPS activities for cycling, running, and walking."
+    },
+    "/users/{userId}/routes/{routeId}": {
+      "schema": { "$ref": "#/entities/SavedRoute" },
+      "description": "Private user-created or saved GPS routes and favorites."
+    },
+    "/users/{userId}/trainingPlans/{planId}": {
+      "schema": { "$ref": "#/entities/TrainingPlan" },
+      "description": "Private personalized weekly training plans."
+    }
+  }
+}
